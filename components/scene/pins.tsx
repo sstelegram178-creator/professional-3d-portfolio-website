@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
-import { CylinderGeometry, type Group, type InstancedMesh, Matrix4, Ray, SphereGeometry, Vector2 } from 'three'
+import { CylinderGeometry, type Group, InstancedBufferAttribute, type InstancedMesh, Matrix4, Ray, SphereGeometry, Vector2 } from 'three'
 import { readLevels } from '@/lib/beat'
 import { createFormations, PIN_COUNT, type Formation } from './formations'
 import { poseFor, stageShape, StageTrack } from './stages'
@@ -103,6 +103,7 @@ export function Pins({ detailed, reducedMotion }: { detailed: boolean; reducedMo
     intro: reducedMotion ? 1 : 0,
     time: 0,
     painted: '',
+    paintedOn: null as InstancedBufferAttribute | null,
     a: { px: 0, py: 0, pz: 0, qx: 0, qy: 0, qz: 0, qw: 1 } as PinState,
     b: { px: 0, py: 0, pz: 0, qx: 0, qy: 0, qz: 0, qw: 1 } as PinState,
   })
@@ -145,7 +146,8 @@ export function Pins({ detailed, reducedMotion }: { detailed: boolean; reducedMo
     const root = group.current
     const headMesh = heads.current
     const shaftMesh = shafts.current
-    if (!root || !headMesh || !shaftMesh || !headMesh.instanceColor) return
+    if (!root || !headMesh || !shaftMesh) return
+    headMesh.instanceColor ??= new InstancedBufferAttribute(new Float32Array(PIN_COUNT * 3), 3)
 
     const state = live.current
     const delta = Math.min(rawDelta, 0.05)
@@ -205,8 +207,9 @@ export function Pins({ detailed, reducedMotion }: { detailed: boolean; reducedMo
     const sinB2 = Math.sin(angleB / 2)
 
     const paintKey = `${track.from}:${track.to}:${blend.toFixed(4)}`
-    const repaint = paintKey !== state.painted
+    const repaint = paintKey !== state.painted || headMesh.instanceColor !== state.paintedOn
     state.painted = paintKey
+    state.paintedOn = headMesh.instanceColor
 
     const headMatrices = headMesh.instanceMatrix.array as Float32Array
     const shaftMatrices = shaftMesh.instanceMatrix.array as Float32Array
@@ -296,8 +299,6 @@ export function Pins({ detailed, reducedMotion }: { detailed: boolean; reducedMo
     if (repaint) headMesh.instanceColor.needsUpdate = true
   })
 
-  const initialColors = useMemo(() => new Float32Array(PIN_COUNT * 3), [])
-
   return (
     <group ref={group}>
       <instancedMesh
@@ -307,7 +308,6 @@ export function Pins({ detailed, reducedMotion }: { detailed: boolean; reducedMo
         castShadow={detailed}
         receiveShadow={detailed}
       >
-        <instancedBufferAttribute attach="instanceColor" args={[initialColors, 3]} />
         <meshStandardMaterial roughness={0.36} metalness={0.05} envMapIntensity={0.9} />
       </instancedMesh>
       <instancedMesh ref={shafts} args={[shaftGeometry, undefined, PIN_COUNT]} frustumCulled={false} receiveShadow={detailed}>

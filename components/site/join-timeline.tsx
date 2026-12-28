@@ -77,7 +77,7 @@ export function JoinTimeline() {
       data-tone="ink"
       data-stage="field"
       aria-labelledby="timeline-title"
-      className="bg-background px-5 pb-[26svh] pt-24 text-foreground lg:px-16 lg:pb-[46svh] lg:pt-32"
+      className="bg-background px-5 pb-[26svh] pt-24 text-foreground lg:px-16 lg:pb-[40svh] lg:pt-32"
     >
       <div className="relative z-20 grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
         <div>

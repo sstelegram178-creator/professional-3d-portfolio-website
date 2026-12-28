@@ -38,7 +38,7 @@ const FIT: Record<StageName, number> = {
 export function poseFor(stage: StageName, wide: boolean, width: number, height: number): Pose {
   const [rx, ry, rz] = TURN[stage]
   if (stage === 'field' || stage === 'rest') {
-    return { x: 0, y: -height * (stage === 'rest' ? 1.4 : wide ? 0.4 : 0.61), rx, ry, rz, scale: 1 }
+    return { x: 0, y: -height * (stage === 'rest' ? 1.4 : wide ? 0.49 : 0.61), rx, ry, rz, scale: 1 }
   }
   const fit = FIT[stage]
   if (wide) {
